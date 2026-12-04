@@ -376,6 +376,53 @@ def ifkp_fsq(path, fsq=False):
     w.close()
 
 
+
+def oz7igy_pi4_cw(path, fsk_shift=250):
+    """Original full-minute OZ7IGY PI4 / Morse FSK / carrier *RX fixture*.
+
+    PI4 symbol text is the independent public reference example from
+    OZ2M's PI4 technical description. Sample generation touches a local
+    WAV only; there is no rig, PTT, FD5 or output device.
+    """
+    reference = (
+        "2010033332321212032203220110013130211331"
+        "2013213332123121103202001331323230200213"
+        "3312300302321020210011020223322223100133"
+        "01312130303012202313200211"
+    )
+    assert len(reference) == 146
+    assert fsk_shift in (250, 400)
+    tones = (682.8125, 917.1875, 1151.5625, 1385.9375)
+    w = ToneWriter(path)
+    for i, symbol in enumerate(reference):
+        endpoint = round((i+1)*RATE/6)
+        w.emit_samples(endpoint-w.count, tones[int(symbol)])
+    w.emit_samples(round(25*RATE)-w.count, 0)
+
+    # Twelve WPM, keyed using FSK (mark 800 Hz, space -250/-400 Hz).
+    morse = {
+        "O": "---", "Z": "--..", "7": "--...", "I": "..",
+        "G": "--.", "Y": "-.--", "J": ".---", "5": ".....",
+        "W": ".--", "M": "--"
+    }
+    message = "OZ7IGY JO55WM"
+    dot = round(RATE*1.2/12)
+    for i, char in enumerate(message):
+        if char == " ":
+            continue
+        for j, mark in enumerate(morse[char]):
+            w.emit_samples(dot*(3 if mark == "-" else 1), 800)
+            if j+1 < len(morse[char]):
+                w.emit_samples(dot, 800-fsk_shift)
+        if i+1 < len(message):
+            w.emit_samples(dot*(7 if message[i+1]==" " else 3), 800-fsk_shift)
+
+    # Unkeyed carrier completes the UTC minute, without a discontinuity.
+    if w.count < RATE*60:
+        w.emit_samples(RATE*60-w.count, 800)
+    w.close()
+    assert w.count == RATE*60
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: generate-modem-testdata.py OUTPUT_DIRECTORY")
@@ -396,6 +443,8 @@ def main():
     cw20(output / "cw20-cq-test.wav")
     ifkp_fsq(output / "ifkp1-cq-test-599.wav")
     ifkp_fsq(output / "fsq3-cq-test-599.wav", fsq=True)
+    oz7igy_pi4_cw(output / "oz7igy-pi4-cw-fsk250-60s.wav")
+    oz7igy_pi4_cw(output / "oz7igy-pi4-cw-fsk400-60s.wav", fsk_shift=400)
     for item in sorted(output.glob("*.wav")):
         with wave.open(str(item), "rb") as f:
             assert f.getframerate() == RATE and f.getnchannels() == 1
