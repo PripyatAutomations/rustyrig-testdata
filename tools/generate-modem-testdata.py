@@ -340,6 +340,42 @@ def cw20(path):
     w.close()
 
 
+
+def ifkp_fsq(path, fsq=False):
+    """Independent 33-tone IFKP/FSQ.V1 *offline* RX validation recording.
+
+    Only an original reference waveform generator; no soundcard/PTT/TX.
+    Keep the character subset here intentionally small and based on the
+    published protocol specification, not GPLv3 implementation tables.
+    """
+    chars = "CQ TEST 599 DE K1ABC"
+    symbols = [0] * 8
+    for char in chars:
+        if char == " ":
+            symbols.append(0 if fsq else 28)
+        elif char.isdigit():
+            symbols.extend((int(char) or 10, 30))
+        elif "A" <= char <= "Z":
+            symbols.extend((ord(char) - ord("A") + 1, 29))
+        else:
+            raise ValueError("unsupported fixture character")
+    symbols.extend([0] * 4)
+    base = 12000 if fsq else 16000
+    baud = base / 4096
+    spacing = 3 * base / 4096
+    cursor = 0.0
+    tone = 0
+    w = ToneWriter(path)
+    w.emit(250, 0)
+    for step in symbols:
+        tone = (tone + step + 1) % 33
+        cursor += RATE / baud
+        hz = 1500 + (tone - 16) * spacing
+        w.emit_samples(round(cursor) - round(cursor - RATE / baud), hz)
+    w.emit(1800, 0)
+    w.close()
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: generate-modem-testdata.py OUTPUT_DIRECTORY")
@@ -358,6 +394,8 @@ def main():
     navtex(output / "amtor-b-cq-test-599.wav", message="CQ TEST 599\n")
     dominoex16(output / "dominoex16-cq-test.wav")
     cw20(output / "cw20-cq-test.wav")
+    ifkp_fsq(output / "ifkp1-cq-test-599.wav")
+    ifkp_fsq(output / "fsq3-cq-test-599.wav", fsq=True)
     for item in sorted(output.glob("*.wav")):
         with wave.open(str(item), "rb") as f:
             assert f.getframerate() == RATE and f.getnchannels() == 1
