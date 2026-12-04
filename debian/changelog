@@ -1,0 +1,6 @@
+rustyrig-testdata (0.1.0) testing; urgency=medium
+
+  * Separate reproducible audio test fixtures from RustyRig application
+    packages and maintain them in a dedicated source repository.
+
+ -- Pripyat Automations <dangerousdevices@istabpeople.com>  Fri, 04 Dec 2026 12:00:00 -0500
