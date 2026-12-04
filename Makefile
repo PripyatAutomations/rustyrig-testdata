@@ -3,6 +3,7 @@
 PYTHON ?= python3
 PREFIX ?= /usr
 FIXTURE_DIR ?= $(PREFIX)/share/rustyrig/testdata/recordings
+GENERATOR_DIR ?= $(PREFIX)/share/rustyrig/testdata/tools
 .PHONY: all test install clean deb
 all:
 	@:
@@ -14,6 +15,7 @@ test:
 
 install:
 	$(PYTHON) tools/generate-modem-testdata.py "$(DESTDIR)$(FIXTURE_DIR)"
+	install -Dm644 tools/generate-modem-testdata.py "$(DESTDIR)$(GENERATOR_DIR)/generate-modem-testdata.py"
 
 clean:
 	@:
