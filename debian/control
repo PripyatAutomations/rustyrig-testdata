@@ -1,0 +1,20 @@
+Source: rustyrig-testdata
+Section: hamradio
+Priority: optional
+Maintainer: Pripyat Automations <dangerousdevices@istabpeople.com>
+Build-Depends: debhelper-compat (= 13), python3, make
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/PripyatAutomations/rustyrig-testdata
+Vcs-Git: https://github.com/PripyatAutomations/rustyrig-testdata.git
+Vcs-Browser: https://github.com/PripyatAutomations/rustyrig-testdata
+
+Package: rustyrig-testdata
+Architecture: all
+Depends: ${misc:Depends}
+Description: Reproducible digital-radio decoder WAV fixtures for RustyRig
+ Optional mono 16kHz WAV test samples generated independently of worker
+ transmit paths, including SSTV, WEFAX, DTMF, RTTY, NAVTEX, AMTOR-B,
+ MFSK16/32/64, FeldHell and DominoEX.
+ Installed in /usr/share/rustyrig/testdata/recordings for testing via
+ the recording playback source without enabling rig transmission.
