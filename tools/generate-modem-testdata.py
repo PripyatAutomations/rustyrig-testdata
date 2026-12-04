@@ -314,6 +314,32 @@ def navtex(path, message="ZCZC AB01\nTEST NAVTEX MESSAGE\nNNNN"):
     w.close()
 
 
+
+def cw20(path):
+    """Standard 20 WPM audio Morse, independent of any TX worker/rig."""
+    morse = {
+        "C": "-.-.", "Q": "--.-", "T": "-", "E": ".", "S": "...",
+        "5": ".....", "9": "----.", "D": "-..", "K": "-.-",
+        "1": ".----", "A": ".-", "B": "-..."
+    }
+    text = "CQ TEST 599 DE K1ABC"
+    dot_ms = 60  # PARIS standard: 1.2 seconds per WPM
+    w = ToneWriter(path)
+    w.emit(300, 0)
+    for index, ch in enumerate(text):
+        if ch == " ":
+            continue
+        marks = morse[ch]
+        for j, symbol in enumerate(marks):
+            w.emit(dot_ms * (3 if symbol == "-" else 1), 700)
+            if j + 1 < len(marks):
+                w.emit(dot_ms, 0)
+        if index + 1 < len(text):
+            w.emit(dot_ms * (7 if text[index + 1] == " " else 3), 0)
+    w.emit(800, 0)
+    w.close()
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: generate-modem-testdata.py OUTPUT_DIRECTORY")
@@ -331,6 +357,7 @@ def main():
     navtex(output / "navtex-sitor-b-ab01.wav")
     navtex(output / "amtor-b-cq-test-599.wav", message="CQ TEST 599\n")
     dominoex16(output / "dominoex16-cq-test.wav")
+    cw20(output / "cw20-cq-test.wav")
     for item in sorted(output.glob("*.wav")):
         with wave.open(str(item), "rb") as f:
             assert f.getframerate() == RATE and f.getnchannels() == 1
