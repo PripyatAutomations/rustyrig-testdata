@@ -4,6 +4,7 @@ Reproducible audio test recordings for the RustyRig
 `recording.playback` graph source and independent modem receiver tests.
 
 `tools/generate-modem-testdata.py` produces mono PCM16 WAV files at 16 kHz.
+Includes a deterministic CW20 message fixture alongside digital modes.
 The program never accesses a rig, PTT, radio device or FD5 TX channel.
 
 ```sh
