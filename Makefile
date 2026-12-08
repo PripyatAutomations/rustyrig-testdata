@@ -22,3 +22,10 @@ clean:
 
 deb:
 	dpkg-buildpackage -b -us -uc
+	sh debian/clean-generated.sh
+
+.PHONY: distclean debclean
+distclean: clean debclean
+
+debclean:
+	sh debian/clean-generated.sh
