@@ -11,3 +11,10 @@
 
 __pycache__/
 *.py[cod]
+
+# Generated Debian and build output (keep source packaging metadata tracked).
+*.deb
+*.udeb
+*.ddeb
+*.buildinfo
+*.changes
